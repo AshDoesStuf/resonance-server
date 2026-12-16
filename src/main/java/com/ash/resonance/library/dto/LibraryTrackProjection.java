@@ -10,7 +10,9 @@ public record LibraryTrackProjection(
     String album,
     Long durationMs,
     String contentHash,
+    String videoId,
     Instant updatedAt,
     UUID fileId,    
-    Instant deletedAt) {
+    Instant deletedAt,
+    String genre) {
 }

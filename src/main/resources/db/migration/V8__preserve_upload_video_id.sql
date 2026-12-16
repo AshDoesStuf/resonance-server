@@ -1,0 +1,1 @@
+ALTER TABLE uploads ADD COLUMN video_id TEXT;

@@ -1,0 +1,81 @@
+.error-text {
+  margin: 0.9rem 0 0;
+  color: var(--danger);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.state-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 180px;
+  color: var(--text-mid);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.empty-icon .material-symbols-outlined {
+  color: var(--text-dim);
+  font-size: 22px;
+}
+
+.state-card:has(.empty-icon) {
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.state-card strong {
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.state-card #empty-message {
+  max-width: 340px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.retry-library-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.retry-library-btn:hover {
+  background: var(--surface-hover);
+}
+
+.retry-library-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.state-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent-bright);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}

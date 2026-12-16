@@ -1,6 +1,7 @@
 package com.ash.resonance.library;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -10,17 +11,22 @@ import org.springframework.stereotype.Service;
 
 import com.ash.resonance.library.dto.TrackHashCheckResponse;
 import com.ash.resonance.library.dto.TrackHashProjection;
+import com.ash.resonance.library.dto.TrackVideoMetadataRequest;
+import com.ash.resonance.library.dto.TrackVideoMetadataResponse;
 
-import jakarta.transaction.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 @Service
-@Transactional
 public class LibraryService {
 
   private final TrackRepository trackRepository;
+  private final TrackArtworkService artworkService;
 
-  public LibraryService(TrackRepository trackRepository) {
+  public LibraryService(TrackRepository trackRepository, TrackArtworkService artworkService) {
     this.trackRepository = trackRepository;
+    this.artworkService = artworkService;
   }
 
   public TrackHashCheckResponse checkHashes(
@@ -67,5 +73,66 @@ public class LibraryService {
         .toList();
 
     return new TrackHashCheckResponse(results);
+  }
+
+  public TrackVideoMetadataResponse updateVideoMetadata(
+      UUID ownerId,
+      List<TrackVideoMetadataRequest.TrackVideoMetadata> updates) {
+
+    Map<String, String> videoIdsByHash = new LinkedHashMap<>();
+    for (TrackVideoMetadataRequest.TrackVideoMetadata update : updates) {
+      String hash = update.contentHash().toLowerCase();
+      String previousVideoId = videoIdsByHash.putIfAbsent(hash, update.videoId());
+      if (previousVideoId != null && !previousVideoId.equals(update.videoId())) {
+        throw new ResponseStatusException(BAD_REQUEST, "Conflicting video IDs for content hash");
+      }
+    }
+
+    int updated = 0;
+    int skipped = 0;
+    int artworkCached = 0;
+    for (Map.Entry<String, String> entry : videoIdsByHash.entrySet()) {
+      List<Track> tracks = trackRepository.findAllByFileContentHashAndOwner(entry.getKey(), ownerId);
+      if (tracks.isEmpty()) {
+        skipped++;
+        continue;
+      }
+      for (Track track : tracks) {
+        boolean changed = false;
+        if (!Objects.equals(track.getExternalId(), entry.getValue())) {
+          track.setExternalId(entry.getValue());
+          changed = true;
+        }
+        UUID artworkFileId = artworkService.cacheYoutubeArtwork(entry.getValue());
+        if (artworkFileId != null && !Objects.equals(track.getArtworkFileId(), artworkFileId)) {
+          track.setArtworkFileId(artworkFileId);
+          artworkCached++;
+          changed = true;
+        }
+        if (changed) {
+          track.touch();
+          trackRepository.save(track);
+          updated++;
+        }
+      }
+    }
+
+    return new TrackVideoMetadataResponse(updated, skipped, artworkCached);
+  }
+
+  public UUID cacheArtworkIfMissing(Track track) {
+    if (track.getArtworkFileId() != null) {
+      return track.getArtworkFileId();
+    }
+
+    UUID artworkFileId = artworkService.cacheYoutubeArtwork(track.getExternalId());
+    if (artworkFileId == null) {
+      return null;
+    }
+
+    track.setArtworkFileId(artworkFileId);
+    track.touch();
+    trackRepository.save(track);
+    return artworkFileId;
   }
 }

@@ -1,0 +1,129 @@
+.timeline {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+
+.time {
+  color: var(--text-dim);
+  font-size: 0.64rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.time:last-child {
+  text-align: right;
+}
+
+.seek-bar,
+.volume-bar {
+  --range-progress: 0%;
+  --range-track-color: var(--surface);
+  --range-fill-color: var(--accent);
+
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.seek-bar::-webkit-slider-runnable-track,
+.volume-bar::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--range-fill-color) 0%,
+    var(--range-fill-color) var(--range-progress),
+    var(--range-track-color) var(--range-progress),
+    var(--range-track-color) 100%
+  );
+}
+
+.seek-bar::-moz-range-track,
+.volume-bar::-moz-range-track {
+  height: 2px;
+  border-radius: 999px;
+  background: var(--range-track-color);
+}
+
+.seek-bar::-moz-range-progress,
+.volume-bar::-moz-range-progress {
+  height: 2px;
+  border-radius: 999px;
+  background: var(--range-fill-color);
+}
+
+.seek-bar::-webkit-slider-thumb,
+.volume-bar::-webkit-slider-thumb {
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  transform: scale(0);
+  transition: transform 140ms ease;
+}
+
+.seek-bar::-moz-range-thumb,
+.volume-bar::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  transform: scale(0);
+  transition: transform 140ms ease;
+}
+
+.seek-bar:hover::-webkit-slider-thumb,
+.seek-bar:focus-visible::-webkit-slider-thumb,
+.seek-bar:active::-webkit-slider-thumb,
+.volume-bar:hover::-webkit-slider-thumb,
+.volume-bar:focus-visible::-webkit-slider-thumb,
+.volume-bar:active::-webkit-slider-thumb {
+  transform: scale(1);
+}
+
+.seek-bar:hover::-moz-range-thumb,
+.seek-bar:focus-visible::-moz-range-thumb,
+.seek-bar:active::-moz-range-thumb,
+.volume-bar:hover::-moz-range-thumb,
+.volume-bar:focus-visible::-moz-range-thumb,
+.volume-bar:active::-moz-range-thumb {
+  transform: scale(1);
+}
+
+.volume-bar {
+  width: 0;
+  flex: 0 0 auto;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    width 180ms ease,
+    opacity 140ms ease;
+}
+
+.volume-btn:hover + .volume-bar,
+.volume-btn:focus + .volume-bar,
+.volume-bar:hover,
+.volume-bar:focus {
+  width: 90px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.seek-bar:disabled,
+.volume-bar:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

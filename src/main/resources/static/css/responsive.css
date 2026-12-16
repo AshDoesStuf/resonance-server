@@ -1,0 +1,378 @@
+@media (max-width: 900px) {
+  .topbar {
+    padding-inline: 1.25rem;
+  }
+
+  .library-content {
+    padding-inline: 1.25rem;
+  }
+
+  .player-bar {
+    grid-template-columns:
+      minmax(180px, 1fr)
+      minmax(300px, 1.5fr);
+    gap: 1rem;
+    padding-inline: 1.25rem;
+  }
+
+  .player-actions {
+    display: none;
+  }
+
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .library-body {
+    flex-direction: column;
+  }
+
+  .nav-item {
+    width: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --player-height: 126px;
+  }
+
+  .topbar {
+    min-height: auto;
+    padding: 0.9rem 1rem;
+    flex-wrap: wrap;
+  }
+
+  .topbar-left {
+    flex: 1;
+  }
+
+  .brand-lockup.compact .brand {
+    font-size: 1.3rem;
+  }
+
+  .topbar-right {
+    width: 100%;
+    gap: 0.8rem;
+  }
+
+  .search-box {
+    width: 100%;
+    flex: 1;
+  }
+
+  .search-box kbd {
+    display: none;
+  }
+
+  .icon-text-btn span {
+    display: none;
+  }
+
+  .icon-text-btn .material-symbols-outlined {
+    display: inline-block;
+    font-size: 21px;
+  }
+
+  .library-content {
+    padding: 0 1rem calc(var(--player-height) + 1rem);
+  }
+
+  .library-heading {
+    align-items: center;
+  }
+
+  .library-heading h2 {
+    font-size: 1.65rem;
+  }
+
+  .filter-control {
+    min-width: 0;
+  }
+
+  .queue-panel {
+    top: auto;
+    right: 0.5rem;
+    bottom: calc(var(--player-height) + 0.5rem);
+    width: min(420px, calc(100vw - 1rem));
+    height: min(65vh, 520px);
+    max-height: calc(100dvh - var(--player-height) - 1rem);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+  }
+
+  .track-row {
+    grid-template-columns: minmax(0, 1fr) 55px;
+    min-height: 60px;
+    padding-inline: 0.65rem;
+  }
+
+  .track-title {
+    font-size: 0.95rem;
+  }
+
+  .track-artist {
+    font-size: 0.7rem;
+  }
+
+  .player-bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 0;
+    min-height: var(--player-height);
+    padding: 0.65rem 1rem 0.8rem;
+  }
+
+  .player-progress-mobile {
+    position: absolute;
+    top: -1px;
+    right: 0;
+    left: 0;
+    display: block;
+  }
+
+  .player-progress-mobile .seek-bar {
+    display: block;
+    width: 100%;
+    height: 3px;
+    border-radius: 0;
+  }
+
+  .player-progress-mobile .seek-bar::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 0;
+  }
+
+  .player-progress-mobile .seek-bar::-moz-range-track {
+    height: 3px;
+    border-radius: 0;
+  }
+
+  .player-progress-mobile .seek-bar::-webkit-slider-thumb,
+  .player-progress-mobile .seek-bar::-moz-range-thumb {
+    width: 0;
+    height: 0;
+  }
+
+  .player-track-info {
+    grid-column: 1 / -1;
+    padding-bottom: 0.55rem;
+  }
+
+  .player-art {
+    width: 42px;
+    height: 42px;
+  }
+
+  .player-center {
+    grid-column: 1 / -1;
+  }
+
+  .player-controls {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.72rem;
+  }
+
+  .timeline {
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    gap: 0.45rem;
+    margin-right: 125px;
+  }
+
+  .player-center > .timeline > .seek-bar {
+    height: 3px;
+  }
+
+  .player-bar.is-expanded .timeline .seek-bar {
+    height: 24px;
+  }
+
+  .player-center > .timeline > .seek-bar::-webkit-slider-runnable-track {
+    height: 3px;
+  }
+
+  .player-center > .timeline > .seek-bar::-moz-range-track {
+    height: 3px;
+  }
+
+  .timeline .seek-bar {
+    pointer-events: none;
+  }
+
+  .player-actions {
+    display: none;
+  }
+
+  .player-bar.is-expanded .player-track-info {
+    padding-bottom: 0;
+  }
+
+  .player-bar.is-expanded .player-art {
+    width: min(72vw, 46vh, 440px);
+    height: min(72vw, 46vh, 440px);
+  }
+
+  .player-bar.is-expanded .player-center {
+    grid-column: 1;
+  }
+
+  .player-bar.is-expanded .player-controls {
+    position: static;
+    right: auto;
+    bottom: auto;
+  }
+
+  .player-bar.is-expanded .player-actions {
+    top: max(1.25rem, env(safe-area-inset-top));
+    right: 1rem;
+    bottom: auto;
+    display: flex;
+  }
+
+  .login-shell {
+    padding: 1rem;
+  }
+
+  .login-card {
+    padding: 1.5rem;
+    border-radius: 14px;
+  }
+}
+
+@media (min-width: 1600) and (min-height: 700px) {
+  .topbar {
+    min-height: 84px;
+    padding-inline: 3.5rem;
+  }
+
+  .sidebar {
+    width: 260px;
+    padding-inline: 1.25rem;
+  }
+
+  .nav-item,
+  .new-playlist-btn {
+    min-height: 48px;
+    padding-inline: 1rem;
+    font-size: 0.95rem;
+  }
+
+  .library-content {
+    max-width: 1320px;
+    padding-inline: 3rem;
+  }
+
+  .filter-control select,
+  .sort-select select {
+    min-height: 46px;
+    font-size: 0.85rem;
+  }
+
+  .track-row {
+    min-height: 68px;
+    grid-template-columns: 40px 52px 24px minmax(0, 1fr) 84px 44px;
+    gap: 1rem;
+    padding-inline: 1rem;
+  }
+
+  .track-artwork {
+    width: 52px;
+    height: 52px;
+  }
+
+  .track-title {
+    font-size: 1.12rem;
+  }
+
+  .track-artist,
+  .track-duration {
+    font-size: 0.86rem;
+  }
+
+  .track-row:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 3px solid var(--accent-bright);
+    outline-offset: 2px;
+    background: var(--surface);
+  }
+
+  .track-menu-btn {
+    width: 44px;
+    height: 44px;
+    opacity: 1;
+  }
+
+  .track-menu-btn .material-symbols-outlined {
+    font-size: 24px;
+  }
+
+  .queue-panel {
+    width: min(460px, 34vw);
+  }
+
+  .queue-item {
+    min-height: 64px;
+  }
+
+  .queue-item-actions button,
+  .queue-panel-actions .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .control-btn {
+    width: 46px;
+    height: 46px;
+  }
+
+  .control-btn .material-symbols-outlined {
+    font-size: 26px;
+  }
+
+  .play-btn {
+    width: 58px;
+    height: 58px;
+  }
+
+  .play-btn .material-symbols-outlined {
+    font-size: 34px;
+  }
+
+  .player-bar.is-expanded .player-controls {
+    gap: 1.6rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-lockup.compact .brand-mark {
+    display: none;
+  }
+
+  .login-card {
+    border: 0;
+    padding-inline: 0.5rem;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .track-duration {
+    font-size: 0.67rem;
+  }
+
+  .timeline {
+    margin-right: 112px;
+  }
+
+  .player-controls {
+    gap: 0.4rem;
+  }
+}

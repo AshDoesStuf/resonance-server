@@ -1,0 +1,40 @@
+:root {
+  --bg: #0b0c0e;
+  --bg-raised: #111317;
+  --surface: #191b20;
+  --surface-2: #22252b;
+  --surface-hover: #2a2e35;
+
+  --border: rgba(236, 240, 247, 0.08);
+  --border-strong: rgba(236, 240, 247, 0.14);
+
+  --text: #f3f5f8;
+  --text-mid: #abb1bc;
+  --text-dim: #78808d;
+
+  --accent: #3d83f6;
+  --accent-bright: #6aa2ff;
+  --accent-soft: rgba(61, 131, 246, 0.16);
+
+  --danger: #ff8a80;
+
+  --serif: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+
+  --player-height: 88px;
+}
+
+@property --player-glow-primary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3d83f6;
+}
+
+@property --player-glow-secondary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2876d2;
+}

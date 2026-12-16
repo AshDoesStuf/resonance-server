@@ -28,10 +28,18 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable()) // stateless, bearer-token API — no cookies, no CSRF surface
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/css/**",
+                                "/js/**",
+                                "/images/**",
+                                "/fonts/**",
+                                "/favicon.ico")
+                        .permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/error").permitAll()
-                        
+                        .requestMatchers("/", "/index.html", "/style.css", "/app.js").permitAll()
+
                         .requestMatchers(HttpMethod.GET, "/api/v1/tracks/*/stream").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(eh -> eh

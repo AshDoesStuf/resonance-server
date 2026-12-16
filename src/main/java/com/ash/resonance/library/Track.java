@@ -8,172 +8,180 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "tracks", indexes = {
-        @Index(name = "idx_tracks_owner_active", columnList = "owner_id, deleted_at"),
-        @Index(name = "idx_tracks_owner_file", columnList = "owner_id, file_id")
+		@Index(name = "idx_tracks_owner_active", columnList = "owner_id, deleted_at"),
+		@Index(name = "idx_tracks_owner_file", columnList = "owner_id, file_id")
 })
 public class Track {
 
-    @Id
-    private UUID id;
+	@Id
+	private UUID id;
 
-    @Column(name = "file_id")
-    private UUID fileId;
+	@Column(name = "file_id")
+	private UUID fileId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Source source = Source.LOCAL_UPLOAD;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private Source source = Source.LOCAL_UPLOAD;
 
-    @Column(name = "external_id")
-    private String externalId;
+	@Column(name = "external_id")
+	private String externalId;
 
-    @Column(nullable = false)
-    private String title;
+	@Column(nullable = false)
+	private String title;
 
-    private String artist;
-    private String album;
+	private String artist;
+	private String album;
 
-    @Column(name = "track_number")
-    private Integer trackNumber;
+	@Column(name = "track_number")
+	private Integer trackNumber;
 
-    private String genre;
+	private String genre;
 
-    @Column(name = "duration_ms")
-    private Long durationMs;
+	@Column(name = "duration_ms")
+	private Long durationMs;
 
-    @Column(name = "artwork_file_id")
-    private UUID artworkFileId;
+	@Column(name = "artwork_file_id")
+	private UUID artworkFileId;
 
-    @Column(name = "owner_id", nullable = false)
-    private UUID ownerId;
+	@Column(name = "owner_id", nullable = false)
+	private UUID ownerId;
 
-    @Column(nullable = false)
-    private int version = 1;
+	@Column(nullable = false)
+	private int version = 1;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt = Instant.now();
+	@Column(name = "created_at", nullable = false, updatable = false)
+	private Instant createdAt = Instant.now();
 
-    @Column(name = "updated_at", nullable = false)
-    private Instant updatedAt = Instant.now();
+	@Column(name = "updated_at", nullable = false)
+	private Instant updatedAt = Instant.now();
 
-    @Column(name = "deleted_at")
-    private Instant deletedAt;
+	@Column(name = "deleted_at")
+	private Instant deletedAt;
 
-    protected Track() {
-        // JPA
-    }
+	protected Track() {
+		// JPA
+	}
 
-    public Track(UUID fileId, UUID ownerId, String title, String artist, String album) {
-        this.id = UuidV7.generate();
-        this.fileId = fileId;
-        this.ownerId = ownerId;
-        this.title = title;
-        this.artist = artist;
-        this.album = album;
-    }
+	public Track(UUID fileId, UUID ownerId, String title, String artist, String album) {
+		this.id = UuidV7.generate();
+		this.fileId = fileId;
+		this.ownerId = ownerId;
+		this.title = title;
+		this.artist = artist;
+		this.album = album;
+	}
 
-    public enum Source {
-        LOCAL_UPLOAD, YOUTUBE
-    }
+	public enum Source {
+		LOCAL_UPLOAD, YOUTUBE
+	}
 
-    public UUID getId() {
-        return id;
-    }
+	public UUID getId() {
+		return id;
+	}
 
-    public UUID getFileId() {
-        return fileId;
-    }
+	public UUID getFileId() {
+		return fileId;
+	}
 
-    public Source getSource() {
-        return source;
-    }
+	public Source getSource() {
+		return source;
+	}
 
-    public String getTitle() {
-        return title;
-    }
+	public String getExternalId() {
+		return externalId;
+	}
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
+	public void setExternalId(String externalId) {
+		this.externalId = externalId;
+	}
 
-    public String getArtist() {
-        return artist;
-    }
+	public String getTitle() {
+		return title;
+	}
 
-    public void setArtist(String artist) {
-        this.artist = artist;
-    }
+	public void setTitle(String title) {
+		this.title = title;
+	}
 
-    public String getAlbum() {
-        return album;
-    }
+	public String getArtist() {
+		return artist;
+	}
 
-    public void setAlbum(String album) {
-        this.album = album;
-    }
+	public void setArtist(String artist) {
+		this.artist = artist;
+	}
 
-    public Integer getTrackNumber() {
-        return trackNumber;
-    }
+	public String getAlbum() {
+		return album;
+	}
 
-    public void setTrackNumber(Integer trackNumber) {
-        this.trackNumber = trackNumber;
-    }
+	public void setAlbum(String album) {
+		this.album = album;
+	}
 
-    public String getGenre() {
-        return genre;
-    }
+	public Integer getTrackNumber() {
+		return trackNumber;
+	}
 
-    public void setGenre(String genre) {
-        this.genre = genre;
-    }
+	public void setTrackNumber(Integer trackNumber) {
+		this.trackNumber = trackNumber;
+	}
 
-    public UUID getArtworkFileId() {
-        return artworkFileId;
-    }
+	public String getGenre() {
+		return genre;
+	}
 
-    public void setArtworkFileId(UUID artworkFileId) {
-        this.artworkFileId = artworkFileId;
-    }
+	public void setGenre(String genre) {
+		this.genre = genre;
+	}
 
-    public Long getDurationMs() {
-        return durationMs;
-    }
+	public UUID getArtworkFileId() {
+		return artworkFileId;
+	}
 
-    public void setDurationMs(Long durationMs) {
-        this.durationMs = durationMs;
-    }
+	public void setArtworkFileId(UUID artworkFileId) {
+		this.artworkFileId = artworkFileId;
+	}
 
-    public UUID getOwnerId() {
-        return ownerId;
-    }
+	public Long getDurationMs() {
+		return durationMs;
+	}
 
-    public int getVersion() {
-        return version;
-    }
+	public void setDurationMs(Long durationMs) {
+		this.durationMs = durationMs;
+	}
 
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
+	public UUID getOwnerId() {
+		return ownerId;
+	}
 
-    public Instant getUpdatedAt() {
-        return updatedAt;
-    }
+	public int getVersion() {
+		return version;
+	}
 
-    public Instant getDeletedAt() {
-        return deletedAt;
-    }
+	public Instant getCreatedAt() {
+		return createdAt;
+	}
 
-    public boolean isDeleted() {
-        return deletedAt != null;
-    }
+	public Instant getUpdatedAt() {
+		return updatedAt;
+	}
 
-    public void softDelete() {
-        this.deletedAt = Instant.now();
-        touch();
-    }
+	public Instant getDeletedAt() {
+		return deletedAt;
+	}
 
-    public void touch() {
-        this.updatedAt = Instant.now();
-        this.version++;
-    }
+	public boolean isDeleted() {
+		return deletedAt != null;
+	}
+
+	public void softDelete() {
+		this.deletedAt = Instant.now();
+		touch();
+	}
+
+	public void touch() {
+		this.updatedAt = Instant.now();
+		this.version++;
+	}
 }

@@ -1,0 +1,5 @@
+librosa>=0.10.2,<0.12
+numpy>=2,<3
+psycopg2-binary>=2.9,<3
+torch>=2.6
+transformers>=4.44,<5

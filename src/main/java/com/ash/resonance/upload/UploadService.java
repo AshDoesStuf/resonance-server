@@ -4,6 +4,7 @@ import com.ash.resonance.library.AudioMetadataExtractor;
 import com.ash.resonance.library.MediaFile;
 import com.ash.resonance.library.MediaFileRepository;
 import com.ash.resonance.library.Track;
+import com.ash.resonance.library.TrackArtworkService;
 import com.ash.resonance.library.TrackRepository;
 import com.ash.resonance.storage.FileStorageService;
 import com.ash.resonance.upload.dto.CompleteUploadRequest;
@@ -37,31 +38,34 @@ public class UploadService {
 	private final TrackRepository trackRepository;
 	private final FileStorageService storage;
 	private final AudioMetadataExtractor metadataExtractor;
+	private final TrackArtworkService artworkService;
 
 	public UploadService(UploadRepository uploadRepository,
 			MediaFileRepository mediaFileRepository,
 			TrackRepository trackRepository,
 			FileStorageService storage,
-			AudioMetadataExtractor metadataExtractor) {
+			AudioMetadataExtractor metadataExtractor,
+			TrackArtworkService artworkService) {
 		this.uploadRepository = uploadRepository;
 		this.mediaFileRepository = mediaFileRepository;
 		this.trackRepository = trackRepository;
 		this.storage = storage;
 		this.metadataExtractor = metadataExtractor;
+		this.artworkService = artworkService;
 	}
 
 	@Transactional
 	public CreateUploadResponse create(UUID userId, UUID deviceId, CreateUploadRequest request) {
 		String hash = request.declaredHash().toLowerCase();
 
-		// Dedup check BEFORE any bytes cross the network — the cheapest possible point.
 		Optional<MediaFile> existing = mediaFileRepository.findByContentHash(hash);
 		if (existing.isPresent()) {
 			Track track = createTrackForFile(existing.get(), userId, request.title(), request.artist(),
-					request.album());
+								request.album(), request.videoId());
 
 			Upload upload = new Upload(userId, deviceId, hash, request.declaredSize(), CHUNK_SIZE_BYTES,
-					request.mimeType(), request.title(), request.artist(), request.album());
+								request.mimeType(), request.title(), request.artist(), request.album(), request.videoId(),
+								request.extension());
 			upload.setStatus(Upload.Status.DEDUP_HIT);
 			upload.recordChunk(request.declaredSize());
 			upload.setResultingTrackId(track.getId());
@@ -72,7 +76,8 @@ public class UploadService {
 		}
 
 		Upload upload = new Upload(userId, deviceId, hash, request.declaredSize(), CHUNK_SIZE_BYTES,
-				request.mimeType(), request.title(), request.artist(), request.album());
+								request.mimeType(), request.title(), request.artist(), request.album(), request.videoId(),
+								request.extension());
 		upload.setTempPath(storage.tempPathFor(upload.getId()).toString());
 		uploadRepository.save(upload);
 
@@ -150,7 +155,10 @@ public class UploadService {
 			file = existing.get();
 			dedupHit = true;
 		} else {
-			String extension = storage.extensionFor(upload.getMimeType());
+			String extension = upload.getExtension();
+			if (extension == null || extension.isEmpty()) {
+				extension = storage.extensionFor(upload.getMimeType());
+			}
 			String relativePath = storage.relativeMusicPath(actualHash, extension);
 			try {
 				storage.moveIntoLibrary(tempFile, relativePath);
@@ -171,7 +179,8 @@ public class UploadService {
 			}
 		}
 
-		Track track = createTrackForFile(file, userId, upload.getTitle(), upload.getArtist(), upload.getAlbum());
+				Track track = createTrackForFile(file, userId, upload.getTitle(), upload.getArtist(), upload.getAlbum(),
+								upload.getVideoId());
 
 		upload.setStatus(Upload.Status.COMPLETED);
 		upload.setResultingTrackId(track.getId());
@@ -202,14 +211,32 @@ public class UploadService {
 			UUID ownerId,
 			String title,
 			String artist,
-			String album) {
+			String album,
+			String videoId) {
 
 		Optional<Track> existing = trackRepository.findFirstByOwnerIdAndFileIdAndDeletedAtIsNull(
 				ownerId,
 				file.getId());
 
 		if (existing.isPresent()) {
-			return existing.get();
+			Track track = existing.get();
+			boolean changed = false;
+			if (track.getExternalId() == null && videoId != null && !videoId.isBlank()) {
+				track.setExternalId(videoId);
+				changed = true;
+			}
+			if (track.getArtworkFileId() == null) {
+				UUID fetchedArtworkId = artworkService.cacheYoutubeArtwork(videoId);
+				if (fetchedArtworkId != null) {
+					track.setArtworkFileId(fetchedArtworkId);
+					changed = true;
+				}
+			}
+			if (changed) {
+				track.touch();
+				return trackRepository.save(track);
+			}
+			return track;
 		}
 
 		Integer trackNumber = null;
@@ -240,11 +267,15 @@ public class UploadService {
 			}
 
 			if (meta.hasArtwork()) {
-				artworkFileId = storeArtwork(meta.artworkBytes(), meta.artworkMimeType());
+				artworkFileId = artworkService.storeArtwork(meta.artworkBytes(), meta.artworkMimeType());
 			}
+		}
+		if (artworkFileId == null) {
+			artworkFileId = artworkService.cacheYoutubeArtwork(videoId);
 		}
 
 		Track track = new Track(file.getId(), ownerId, title, artist, album);
+		track.setExternalId(videoId);
 		track.setTrackNumber(trackNumber);
 		track.setGenre(genre);
 		track.setArtworkFileId(artworkFileId);
@@ -253,44 +284,6 @@ public class UploadService {
 		}
 
 		return trackRepository.save(track);
-	}
-
-	/**
-	 * Content-addresses embedded artwork the same way audio files are — same dedup
-	 * benefit for cover art shared across tracks.
-	 */
-	private UUID storeArtwork(byte[] artworkBytes, String mimeType) {
-		String hash;
-		try {
-			hash = sha256Hex(artworkBytes);
-		} catch (Exception e) {
-			return null; // don't fail the whole upload over unhashable artwork bytes
-		}
-
-		Optional<MediaFile> existingArt = mediaFileRepository.findByContentHash(hash);
-		if (existingArt.isPresent()) {
-			return existingArt.get().getId();
-		}
-
-		String extension = storage.imageExtensionFor(mimeType);
-		String relativePath = storage.relativeArtworkPath(hash, extension);
-		try {
-			storage.writeIfAbsent(artworkBytes, relativePath);
-		} catch (IOException e) {
-			return null; // artwork is a nice-to-have — never fail the track/upload over it
-		}
-
-		try {
-			return mediaFileRepository.saveAndFlush(
-					new MediaFile(hash, artworkBytes.length, mimeType, relativePath)).getId();
-		} catch (DataIntegrityViolationException raceLost) {
-			return mediaFileRepository.findByContentHash(hash).map(MediaFile::getId).orElse(null);
-		}
-	}
-
-	private String sha256Hex(byte[] data) throws java.security.NoSuchAlgorithmException {
-		var digest = java.security.MessageDigest.getInstance("SHA-256");
-		return java.util.HexFormat.of().formatHex(digest.digest(data));
 	}
 
 	private Upload requireInProgress(UUID userId, UUID uploadId) {

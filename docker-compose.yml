@@ -1,24 +1,49 @@
 services:
   postgres:
     image: postgres:16
+    container_name: resonance-server-postgres-1
+    restart: unless-stopped
     environment:
       POSTGRES_DB: resonance
       POSTGRES_USER: resonance
-      POSTGRES_PASSWORD: resonance   # dev only — override for anything beyond localhost
-    ports:
-      - "5433:5432"   # host 5433 -> container 5432, to avoid colliding with other local Postgres instances
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    # Only needed if something outside this compose stack (e.g. a local DB
+    # client on the host) needs to reach Postgres directly. The app itself
+    # talks to it over the internal Docker network, not this port.
+    ports:
+      - "5433:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U resonance"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U resonance -d resonance"]
+      interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 5
+
+  app:
+    build: .
+    container_name: resonance-server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/resonance
+      SPRING_DATASOURCE_USERNAME: resonance
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "8443:8443"
+    volumes:
+      # Must be /app/data on the container side — the app resolves storage
+      # as a relative "data" dir against its working directory (/app in the
+      # container). Point the host side at wherever the original data/
+      # directory actually lives (likely
+      # ~/Desktop/java-projects/resonance-server/data, from when this ran
+      # manually from that folder).
+      - /home/ekcrossna/Desktop/java-projects/resonance-server/data:/app/data
 
 volumes:
   pgdata:
-
-# The `app` and `caddy` services from the full design (§14) get added once
-# Phase 2+ needs streaming/uploads and there's something worth reverse-proxying.
-# For Phase 1, run the Spring Boot app locally with `mvn spring-boot:run`
-# against this Postgres container.
+    external: true
+    name: resonance-server_pgdata

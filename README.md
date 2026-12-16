@@ -90,3 +90,81 @@ Library, streaming, uploads, sync, WebSocket control plane, YT resolution —
 all later phases per the roadmap. This phase is deliberately just enough
 to prove auth + device lifecycle end-to-end before anything else is built
 on top of it.
+
+## Local genre classification
+
+`tools/classify_genres.py` predicts a broad genre from the audio waveform using
+the pretrained `dima806/music_genres_classification` model (Apache-2.0, trained
+on GTZAN's ten genres). The model weights are downloaded on first use; song audio
+is processed locally. Install the optional dependencies with:
+
+```bash
+python3 -m pip install -r tools/requirements-genre-classifier.txt
+```
+
+Preview predictions for a library:
+
+```bash
+python3 tools/classify_genres.py \
+  --db-url 'postgresql://resonance:YOUR_PASSWORD@localhost:5433/resonance' \
+  --owner-id YOUR_USER_UUID
+```
+
+Add `--apply` to save predictions to the tracks table. By default, every local
+track is classified, replacing any existing genre when applied. Add
+`--only-missing` to skip tracks that already have a genre. Supply `--data-root`
+if the library's storage directory is not `./data`. Predictions are broad
+estimates, not definitive labels.
+
+## Background audio analysis
+
+Local-upload audio is analyzed asynchronously after the application is ready.
+Each queued job is keyed by media-file ID, its existing SHA-256 content hash,
+and `analysis-version`; track title/artist/album edits do not invalidate it.
+The V9 Flyway migration stores job state and one compact JSON result per
+content/version. Raw PCM and per-frame FFT values are discarded.
+
+The analyzer uses FFmpeg to decode MP3, FLAC, AAC/M4A, OGG/Opus, WAV, and other
+formats supported by the installed FFmpeg build. It also uses `ffprobe` to read
+source rate, channel count, and duration. The Docker runtime image installs both
+through Alpine's `ffmpeg` package. For local development, install FFmpeg and
+ensure `ffmpeg` and `ffprobe` are on `PATH`; on Windows, set
+`RESONANCE_FFMPEG_PATH` and `RESONANCE_FFPROBE_PATH` to the executable paths.
+This dependency is external to Java and performs the codec-specific decoding.
+
+Decoded interleaved PCM is streamed in fixed-size buffers, resampled to 22.05
+kHz by FFmpeg, and downmixed to mono by averaging channel samples. The DSP keeps
+only its configured FFT frame/overlap, accumulators, and waveform buckets. It
+uses a Hann window and defaults to FFT size 2048 and hop size 512. Magnitudes
+are coherent-gain corrected linear amplitudes; RMS and peak are linear full-scale
+values, not dB. Spectral bandwidth is magnitude-weighted standard deviation,
+rolloff is the 85% cumulative-magnitude frequency, flux is positive change in
+L1-normalized magnitude, and frequency bands contain mean squared magnitude.
+
+Useful settings live under `resonance.audio-analysis` in `application.yml`:
+
+| Setting | Default | Environment variable |
+| --- | ---: | --- |
+| `enabled` | `true` | `RESONANCE_AUDIO_ANALYSIS_ENABLED` |
+| `worker-count` | `1` | `RESONANCE_AUDIO_ANALYSIS_WORKER_COUNT` |
+| `batch-size` | `10` | `RESONANCE_AUDIO_ANALYSIS_BATCH_SIZE` |
+| `sample-rate` | `22050` | `RESONANCE_AUDIO_ANALYSIS_SAMPLE_RATE` |
+| `fft-size` / `hop-size` | `2048` / `512` | `RESONANCE_AUDIO_ANALYSIS_FFT_SIZE` / `RESONANCE_AUDIO_ANALYSIS_HOP_SIZE` |
+| `waveform-buckets` | `4096` | `RESONANCE_AUDIO_ANALYSIS_WAVEFORM_BUCKETS` |
+| `analysis-version` | `1` | `RESONANCE_AUDIO_ANALYSIS_VERSION` |
+| `max-attempts` | `3` | `RESONANCE_AUDIO_ANALYSIS_MAX_ATTEMPTS` |
+
+Configuration rejects non-power-of-two FFT sizes, hop sizes larger than the
+FFT, and unreasonable worker/sample-rate/bucket limits. To start the initial
+library run, deploy the V9 migration and start the server with analysis enabled;
+the ready-event scheduler discovers at most one configured batch per poll and
+workers claim jobs using PostgreSQL `SKIP LOCKED`. In-flight work is leased and
+recovered after expiry on restart. A failed file is retried with backoff up to
+the configured attempt limit without stopping other files.
+
+With an authenticated access token, inspect a track using
+`GET /api/v1/library/tracks/{trackId}/analysis` (`202` while pending/processing,
+`200` when complete or terminally failed). Monitor the owner's current-version
+queue with `GET /api/v1/library/analysis/status`. Results are associated with
+the audio file, so changing metadata does not re-run analysis; changed file
+hashes or analysis versions naturally produce new jobs.

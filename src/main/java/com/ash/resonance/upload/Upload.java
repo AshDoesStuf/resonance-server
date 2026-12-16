@@ -47,6 +47,9 @@ public class Upload {
     private String artist;
     private String album;
 
+    @Column(name = "video_id")
+    private String videoId;
+
     @Column(name = "resulting_track_id")
     private UUID resultingTrackId;
 
@@ -56,12 +59,15 @@ public class Upload {
     @Column(name = "completed_at")
     private Instant completedAt;
 
+    @Column(name = "extension")
+    private String extension;
+
     protected Upload() {
         // JPA
     }
 
     public Upload(UUID userId, UUID deviceId, String declaredHash, long declaredSize, int chunkSize,
-                  String mimeType, String title, String artist, String album) {
+            String mimeType, String title, String artist, String album, String videoId, String extension) {
         this.id = UuidV7.generate();
         this.userId = userId;
         this.deviceId = deviceId;
@@ -72,6 +78,8 @@ public class Upload {
         this.title = title;
         this.artist = artist;
         this.album = album;
+        this.videoId = videoId;
+        this.extension = extension;
     }
 
     public enum Status {
@@ -140,6 +148,14 @@ public class Upload {
 
     public String getAlbum() {
         return album;
+    }
+
+    public String getVideoId() {
+        return videoId;
+    }
+
+    public String getExtension() {
+        return extension;
     }
 
     public UUID getResultingTrackId() {

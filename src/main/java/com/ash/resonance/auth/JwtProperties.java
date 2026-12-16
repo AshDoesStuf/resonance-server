@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class JwtProperties {
 
     private String secret;
-    private long accessTokenTtlMinutes = 15;
+    private long accessTokenTtlMinutes = 9999;
     private long refreshTokenTtlDays = 30;
 
     public String getSecret() {

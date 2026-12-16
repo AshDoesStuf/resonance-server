@@ -22,6 +22,20 @@ server:
     max-swallow-size: 16MB
 
 resonance:
+  audio-analysis:
+    enabled: ${RESONANCE_AUDIO_ANALYSIS_ENABLED:true}
+    worker-count: ${RESONANCE_AUDIO_ANALYSIS_WORKER_COUNT:1}
+    batch-size: ${RESONANCE_AUDIO_ANALYSIS_BATCH_SIZE:10}
+    sample-rate: ${RESONANCE_AUDIO_ANALYSIS_SAMPLE_RATE:22050}
+    fft-size: ${RESONANCE_AUDIO_ANALYSIS_FFT_SIZE:2048}
+    hop-size: ${RESONANCE_AUDIO_ANALYSIS_HOP_SIZE:512}
+    waveform-buckets: ${RESONANCE_AUDIO_ANALYSIS_WAVEFORM_BUCKETS:4096}
+    analysis-version: ${RESONANCE_AUDIO_ANALYSIS_VERSION:1}
+    max-attempts: ${RESONANCE_AUDIO_ANALYSIS_MAX_ATTEMPTS:3}
+    lease-seconds: ${RESONANCE_AUDIO_ANALYSIS_LEASE_SECONDS:180}
+    poll-interval-ms: ${RESONANCE_AUDIO_ANALYSIS_POLL_INTERVAL_MS:5000}
+    ffmpeg-path: ${RESONANCE_FFMPEG_PATH:ffmpeg}
+    ffprobe-path: ${RESONANCE_FFPROBE_PATH:ffprobe}
   storage:
     root: ${DATA_ROOT:./data}
   jwt:

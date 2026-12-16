@@ -11,7 +11,9 @@ public record TrackResponse(
 		String album,
 		Long durationMs,
 		String contentHash,
-		String deletedAt) {
+		String videoId,
+		String deletedAt,
+		String genre) {
 	public static TrackResponse from(
 			Track track,
 			String contentHash) {
@@ -23,8 +25,10 @@ public record TrackResponse(
 				track.getAlbum(),
 				track.getDurationMs(),
 				contentHash,
+				track.getExternalId(),
 				track.getDeletedAt() != null
 						? track.getDeletedAt().toString()
-						: null);
+						: null,
+				track.getGenre());
 	}
 }
