@@ -28,7 +28,8 @@ public interface PlaylistRepository extends JpaRepository<Playlist, UUID> {
              join Track t on t.id = pt.trackId
             where pt.playlistId = p.id
               and t.deletedAt is null),
-          p.updatedAt
+          p.updatedAt,
+          p.clientPlaylistId
       )
       from Playlist p
       where p.ownerId = :ownerId

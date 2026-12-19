@@ -95,7 +95,9 @@
 
         <div class="topbar-right">
           <label id="search-box" class="search-box" for="search-input">
-            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >search</span
+            >
             <input
               type="search"
               id="search-input"
@@ -113,7 +115,9 @@
             aria-expanded="false"
             aria-controls="queue-panel"
           >
-            <span class="material-symbols-outlined" aria-hidden="true">queue_music</span>
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >queue_music</span
+            >
             <span>Queue</span>
           </button>
 
@@ -128,15 +132,26 @@
               aria-controls="account-menu"
               title="Menu"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >menu</span
+              >
             </button>
             <div id="account-menu" class="account-menu" role="menu" hidden>
               <button id="analytics-nav-action" type="button" role="menuitem">
-                <span class="material-symbols-outlined" aria-hidden="true">graphic_eq</span>
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >graphic_eq</span
+                >
                 <span>Audio analysis</span>
               </button>
-              <button id="logout-btn" type="button" role="menuitem" class="is-danger">
-                <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+              <button
+                id="logout-btn"
+                type="button"
+                role="menuitem"
+                class="is-danger"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >logout</span
+                >
                 <span>Sign out</span>
               </button>
             </div>
@@ -166,25 +181,48 @@
                     <option value="title">Title</option>
                     <option value="artist">Artist</option>
                     <option value="album">Album</option>
+                    <option value="manual" hidden>Playlist order</option>
                   </select>
-                  <span class="material-symbols-outlined" aria-hidden="true">arrow_drop_down</span>
+                  <span class="material-symbols-outlined" aria-hidden="true"
+                    >arrow_drop_down</span
+                  >
                 </label>
-                <button id="library-filter-btn" class="library-filter-btn" type="button" aria-haspopup="dialog" aria-controls="library-filter-dialog">
-                  <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+                <button
+                  id="library-filter-btn"
+                  class="library-filter-btn"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-controls="library-filter-dialog"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true"
+                    >tune</span
+                  >
                   <span>Filters</span>
                   <span id="filter-count" class="filter-count" hidden></span>
                 </button>
               </div>
             </section>
 
-            <dialog id="library-filter-dialog" class="library-filter-dialog" aria-labelledby="filter-dialog-title">
+            <dialog
+              id="library-filter-dialog"
+              class="library-filter-dialog"
+              aria-labelledby="filter-dialog-title"
+            >
               <div class="filter-dialog-heading">
                 <div>
                   <p class="section-eyebrow">YOUR LIBRARY</p>
                   <h3 id="filter-dialog-title">Filter songs</h3>
                 </div>
-                <button id="filter-dialog-close" class="icon-btn" type="button" aria-label="Close filters" title="Close filters">
-                  <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                <button
+                  id="filter-dialog-close"
+                  class="icon-btn"
+                  type="button"
+                  aria-label="Close filters"
+                  title="Close filters"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true"
+                    >close</span
+                  >
                 </button>
               </div>
               <div class="library-filters" aria-label="Filter songs">
@@ -212,11 +250,24 @@
                 </label>
               </div>
               <div class="filter-dialog-actions">
-                <button id="clear-filters-btn" class="clear-filters-btn" type="button" disabled>
-                  <span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>
+                <button
+                  id="clear-filters-btn"
+                  class="clear-filters-btn"
+                  type="button"
+                  disabled
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true"
+                    >filter_alt_off</span
+                  >
                   Clear filters
                 </button>
-                <button id="filter-dialog-done" class="filter-dialog-done" type="button">Done</button>
+                <button
+                  id="filter-dialog-done"
+                  class="filter-dialog-done"
+                  type="button"
+                >
+                  Done
+                </button>
               </div>
             </dialog>
           </div>
@@ -227,102 +278,201 @@
 
           <div id="loading-state" class="state-card">
             <span class="state-spinner"></span>
-            <span id="loading-message" aria-live="polite">Loading your library…</span>
+            <span id="loading-message" aria-live="polite"
+              >Loading your library…</span
+            >
           </div>
 
           <div id="empty-state" class="state-card" hidden>
             <div class="empty-icon" aria-hidden="true">
-              <span class="material-symbols-outlined" aria-hidden="true">music_note</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >music_note</span
+              >
             </div>
             <strong id="empty-title">Your library is empty</strong>
             <span id="empty-message"
               >Upload some songs from the Resonance app to see them here.</span
             >
             <button id="retry-library-btn" class="retry-library-btn" hidden>
-              <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >refresh</span
+              >
               Retry loading
             </button>
           </div>
         </main>
 
-        <main id="analytics-content" class="analytics-content" aria-labelledby="analytics-title" hidden>
+        <main
+          id="analytics-content"
+          class="analytics-content"
+          aria-labelledby="analytics-title"
+          hidden
+        >
           <header class="analytics-heading">
             <div>
               <p class="section-eyebrow">LIBRARY INSIGHTS</p>
               <h2 id="analytics-title" tabindex="-1">Audio analysis</h2>
-              <p class="analytics-intro">Analysis is tied to each audio file, independent of its track metadata.</p>
+              <p class="analytics-intro">
+                Analysis is tied to each audio file, independent of its track
+                metadata.
+              </p>
             </div>
-            <button id="analysis-refresh-btn" class="icon-btn analysis-refresh-btn" type="button" title="Refresh analysis status" aria-label="Refresh analysis status">
-              <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+            <button
+              id="analysis-refresh-btn"
+              class="icon-btn analysis-refresh-btn"
+              type="button"
+              title="Refresh analysis status"
+              aria-label="Refresh analysis status"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >refresh</span
+              >
             </button>
           </header>
 
-          <section class="analysis-overview" aria-labelledby="analysis-queue-title">
+          <section
+            class="analysis-overview"
+            aria-labelledby="analysis-queue-title"
+          >
             <div class="analysis-overview-heading">
               <div>
                 <p class="section-eyebrow">BACKGROUND QUEUE</p>
                 <h3 id="analysis-queue-title">Library processing</h3>
               </div>
-              <p id="analysis-queue-message" class="analysis-queue-message" aria-live="polite">Loading queue status…</p>
+              <p
+                id="analysis-queue-message"
+                class="analysis-queue-message"
+                aria-live="polite"
+              >
+                Loading queue status…
+              </p>
             </div>
-            <div class="analysis-progress-track" role="progressbar" aria-label="Completed audio analyses" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div
+              class="analysis-progress-track"
+              role="progressbar"
+              aria-label="Completed audio analyses"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
               <span id="analysis-progress-fill"></span>
             </div>
             <div class="analysis-stat-row" aria-live="polite">
-              <div><span>Total files</span><strong id="analysis-total">—</strong></div>
-              <div><span>Waiting</span><strong id="analysis-pending">—</strong></div>
-              <div><span>Processing</span><strong id="analysis-processing">—</strong></div>
-              <div><span>Completed</span><strong id="analysis-completed">—</strong></div>
-              <div><span>Failed</span><strong id="analysis-failed">—</strong></div>
+              <div>
+                <span>Total files</span><strong id="analysis-total">—</strong>
+              </div>
+              <div>
+                <span>Waiting</span><strong id="analysis-pending">—</strong>
+              </div>
+              <div>
+                <span>Processing</span
+                ><strong id="analysis-processing">—</strong>
+              </div>
+              <div>
+                <span>Completed</span><strong id="analysis-completed">—</strong>
+              </div>
+              <div>
+                <span>Failed</span><strong id="analysis-failed">—</strong>
+              </div>
             </div>
           </section>
 
           <div class="analysis-browser">
-            <section class="analysis-track-browser" aria-labelledby="analysis-tracks-title">
+            <section
+              class="analysis-track-browser"
+              aria-labelledby="analysis-tracks-title"
+            >
               <div class="analysis-track-toolbar">
                 <div>
                   <p class="section-eyebrow">TRACKS</p>
                   <h3 id="analysis-tracks-title">Choose a track</h3>
                 </div>
-                <span id="analysis-track-count" class="analysis-track-count"></span>
+                <span
+                  id="analysis-track-count"
+                  class="analysis-track-count"
+                ></span>
               </div>
               <label class="analysis-search" for="analysis-search-input">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                <input id="analysis-search-input" type="search" placeholder="Find title or artist" autocomplete="off" />
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >search</span
+                >
+                <input
+                  id="analysis-search-input"
+                  type="search"
+                  placeholder="Find title or artist"
+                  autocomplete="off"
+                />
               </label>
-              <div id="analysis-track-list" class="analysis-track-list" aria-label="Tracks"></div>
+              <div
+                id="analysis-track-list"
+                class="analysis-track-list"
+                aria-label="Tracks"
+              ></div>
             </section>
 
-            <section id="analysis-detail" class="analysis-detail" aria-label="Selected track analysis" aria-live="polite">
+            <section
+              id="analysis-detail"
+              class="analysis-detail"
+              aria-label="Selected track analysis"
+              aria-live="polite"
+            >
               <div id="analysis-detail-empty" class="analysis-detail-empty">
-                <span class="material-symbols-outlined" aria-hidden="true">graphic_eq</span>
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >graphic_eq</span
+                >
                 <strong>Select a track</strong>
-                <span>Its saved waveform and spectral features will appear here.</span>
+                <span
+                  >Its saved waveform and spectral features will appear
+                  here.</span
+                >
               </div>
               <div id="analysis-detail-content" hidden>
                 <div class="analysis-detail-heading">
                   <div>
-                    <p id="analysis-detail-status" class="section-eyebrow">ANALYSIS</p>
+                    <p id="analysis-detail-status" class="section-eyebrow">
+                      ANALYSIS
+                    </p>
                     <h3 id="analysis-track-title"></h3>
                     <p id="analysis-track-artist"></p>
                   </div>
                   <span id="analysis-version" class="analysis-version"></span>
                 </div>
-                <p id="analysis-track-message" class="analysis-track-message"></p>
-                <div id="analysis-feature-grid" class="analysis-feature-grid"></div>
-                <section class="analysis-chart-section" aria-labelledby="waveform-title">
+                <p
+                  id="analysis-track-message"
+                  class="analysis-track-message"
+                ></p>
+                <div
+                  id="analysis-feature-grid"
+                  class="analysis-feature-grid"
+                ></div>
+                <section
+                  class="analysis-chart-section"
+                  aria-labelledby="waveform-title"
+                >
                   <div class="analysis-chart-heading">
                     <h4 id="waveform-title">Waveform</h4>
                     <span>Peak amplitude · linear</span>
                   </div>
-                  <svg id="analysis-waveform" class="analysis-waveform" viewBox="0 0 720 112" role="img" aria-label="Audio waveform"></svg>
+                  <svg
+                    id="analysis-waveform"
+                    class="analysis-waveform"
+                    viewBox="0 0 720 112"
+                    role="img"
+                    aria-label="Audio waveform"
+                  ></svg>
                 </section>
-                <section class="analysis-chart-section" aria-labelledby="bands-title">
+                <section
+                  class="analysis-chart-section"
+                  aria-labelledby="bands-title"
+                >
                   <div class="analysis-chart-heading">
                     <h4 id="bands-title">Frequency bands</h4>
                     <span>Mean spectral power · linear</span>
                   </div>
-                  <div id="analysis-band-chart" class="analysis-band-chart"></div>
+                  <div
+                    id="analysis-band-chart"
+                    class="analysis-band-chart"
+                  ></div>
                 </section>
               </div>
             </section>
@@ -356,7 +506,9 @@
           aria-label="Close now playing"
           title="Close now playing"
         >
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >close</span
+          >
         </button>
 
         <div class="player-track-info" id="player-track-info">
@@ -369,7 +521,9 @@
             aria-controls="player"
             disabled
           >
-            <span class="material-symbols-outlined" aria-hidden="true">music_note</span>
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >music_note</span
+            >
           </button>
           <div class="player-text">
             <div class="player-title" id="player-title">Nothing playing</div>
@@ -387,7 +541,9 @@
               aria-label="Shuffle"
               title="Shuffle"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">shuffle</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >shuffle</span
+              >
             </button>
             <button
               id="prev-btn"
@@ -396,7 +552,9 @@
               aria-label="Previous track"
               title="Previous"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">skip_previous</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >skip_previous</span
+              >
             </button>
 
             <button
@@ -406,7 +564,12 @@
               aria-label="Play"
               title="Play"
             >
-              <span id="icon-play" class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+              <span
+                id="icon-play"
+                class="material-symbols-outlined"
+                aria-hidden="true"
+                >play_arrow</span
+              >
             </button>
 
             <button
@@ -416,7 +579,9 @@
               aria-label="Next track"
               title="Next"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">skip_next</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >skip_next</span
+              >
             </button>
 
             <button
@@ -425,7 +590,9 @@
               aria-label="Repeat off"
               title="Repeat"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">repeat</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >repeat</span
+              >
               <span id="repeat-one-dot" class="repeat-one-dot" hidden>1</span>
             </button>
           </div>
@@ -456,7 +623,9 @@
             aria-controls="queue-panel"
             title="Queue"
           >
-            <span class="material-symbols-outlined" aria-hidden="true">queue_music</span>
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >queue_music</span
+            >
           </button>
           <button
             id="volume-btn"
@@ -464,7 +633,12 @@
             aria-label="Mute"
             title="Mute"
           >
-            <span id="volume-icon" class="material-symbols-outlined" aria-hidden="true">volume_up</span>
+            <span
+              id="volume-icon"
+              class="material-symbols-outlined"
+              aria-hidden="true"
+              >volume_up</span
+            >
           </button>
           <input
             type="range"
@@ -480,7 +654,12 @@
       </footer>
     </section>
 
-    <aside id="queue-panel" class="queue-panel" aria-label="Playback queue" hidden>
+    <aside
+      id="queue-panel"
+      class="queue-panel"
+      aria-label="Playback queue"
+      hidden
+    >
       <div class="queue-panel-header">
         <div class="queue-panel-title">
           <span class="section-eyebrow">LISTENING</span>
@@ -488,11 +667,25 @@
           <span id="queue-count" class="queue-count">0 tracks</span>
         </div>
         <div class="queue-panel-actions">
-          <button id="queue-clear-btn" class="icon-btn" aria-label="Clear queue" title="Clear queue" disabled>
-            <span class="material-symbols-outlined" aria-hidden="true">delete_sweep</span>
+          <button
+            id="queue-clear-btn"
+            class="icon-btn"
+            aria-label="Clear queue"
+            title="Clear queue"
+            disabled
+          >
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >delete_sweep</span
+            >
           </button>
-          <button id="queue-close-btn" class="icon-btn" aria-label="Close queue">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          <button
+            id="queue-close-btn"
+            class="icon-btn"
+            aria-label="Close queue"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >close</span
+            >
           </button>
         </div>
       </div>

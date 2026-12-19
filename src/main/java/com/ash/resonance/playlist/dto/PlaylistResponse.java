@@ -5,30 +5,16 @@ import com.ash.resonance.playlist.Playlist;
 import java.util.UUID;
 
 public record PlaylistResponse(
-        UUID id,
-        String name,
-        String description,
-        String source,
-        long trackCount,
-        String updatedAt) {
+		UUID id, String name, String description, String source,
+		long trackCount, String updatedAt, String clientPlaylistId) {
 
-    public static PlaylistResponse from(PlaylistSummaryProjection p) {
-        return new PlaylistResponse(
-                p.id(),
-                p.name(),
-                p.description(),
-                p.source().name(),
-                p.trackCount(),
-                p.updatedAt().toString());
-    }
+	public static PlaylistResponse from(PlaylistSummaryProjection p) {
+		return new PlaylistResponse(p.id(), p.name(), p.description(), p.source().name(),
+				p.trackCount(), p.updatedAt().toString(), p.clientPlaylistId());
+	}
 
-    public static PlaylistResponse from(Playlist p, long trackCount) {
-        return new PlaylistResponse(
-                p.getId(),
-                p.getName(),
-                p.getDescription(),
-                p.getSource().name(),
-                trackCount,
-                p.getUpdatedAt().toString());
-    }
+	public static PlaylistResponse from(Playlist p, long trackCount) {
+		return new PlaylistResponse(p.getId(), p.getName(), p.getDescription(), p.getSource().name(),
+				trackCount, p.getUpdatedAt().toString(), p.getClientPlaylistId());
+	}
 }

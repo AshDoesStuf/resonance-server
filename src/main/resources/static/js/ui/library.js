@@ -10,6 +10,7 @@ import { escapeHtml } from "../utils/html.js";
 import { buildPlaybackOrder } from "../player/queue.js";
 import { playTrack } from "../player/player.js";
 import { fetchArtwork } from "../api/client.js";
+import { canReorder } from "./playlistReorder.js";
 
 const artworkCache = new Map();
 const artworkLoading = new Map();
@@ -69,6 +70,8 @@ export function renderTrackList() {
   dom.emptyState.hidden = true;
   dom.trackList.hidden = false;
 
+  const reorderable = canReorder();
+
   dom.trackList.innerHTML = state.visibleTracks
     .map((track, index) => {
       const title = getTrackTitle(track);
@@ -86,6 +89,7 @@ export function renderTrackList() {
           tabindex="${index === 0 ? 0 : -1}"
           data-track-id="${escapeHtml(track.id)}"
           data-track-index="${index}"
+          ${reorderable ? 'draggable="true"' : ""}
           aria-label="Play ${escapeHtml(title)} by ${escapeHtml(artist)}"
         >
           <span class="track-index">

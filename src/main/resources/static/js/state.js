@@ -68,7 +68,8 @@ export function savePreferences() {
         repeatMode: state.repeatMode,
         volume: state.volume,
         muted: state.muted,
-        sortMode: state.sortMode,
+        // "manual" (playlist order) is per-view; remember the library sort instead.
+        sortMode: state.sortMode === "manual" ? state.librarySortMode || "title" : state.sortMode,
       }),
     );
   } catch {

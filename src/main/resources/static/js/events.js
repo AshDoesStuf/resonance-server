@@ -4,6 +4,8 @@ import { dom } from "./dom.js";
 import { login, logout, enterLibrary } from "./api/auth.js";
 import { loadLibrary } from "./api/library.js";
 import { createPlaylist } from "./api/playlists.js";
+import { askText } from "./ui/textDialog.js";
+import { initPlaylistReorder } from "./ui/playlistReorder.js";
 
 import {
   clearLibraryFilters,
@@ -13,7 +15,12 @@ import {
 } from "./ui/library.js";
 
 import { showLibrary, openPlaylist } from "./ui/playlists.js";
-import { toggleAnalyticsView, refreshAnalytics, renderTrackChoices, selectTrack } from "./ui/analysis.js";
+import {
+  toggleAnalyticsView,
+  refreshAnalytics,
+  renderTrackChoices,
+  selectTrack,
+} from "./ui/analysis.js";
 
 import { closeTrackMenu, openTrackMenu } from "./ui/menus.js";
 
@@ -61,7 +68,8 @@ export function bindEvents() {
 
   dom.signOutButton.addEventListener("click", logout);
   dom.accountMenuToggle.addEventListener("click", () => {
-    const isExpanded = dom.accountMenuToggle.getAttribute("aria-expanded") === "true";
+    const isExpanded =
+      dom.accountMenuToggle.getAttribute("aria-expanded") === "true";
     dom.accountMenu.hidden = isExpanded;
     dom.accountMenuToggle.setAttribute("aria-expanded", String(!isExpanded));
   });
@@ -73,6 +81,7 @@ export function bindEvents() {
     if (option) selectTrack(option.dataset.trackId);
   });
   dom.retryLibraryButton.addEventListener("click", loadLibrary);
+  initPlaylistReorder();
 
   dom.trackList.addEventListener("click", (event) => {
     const menuButton = event.target.closest(".track-menu-btn");
@@ -99,15 +108,21 @@ export function bindEvents() {
     if (!isRemoteInput()) {
       const rows = [...dom.trackList.querySelectorAll(".track-row")];
       const index = rows.indexOf(row);
-      const targetIndex = event.key === "ArrowDown" ? index + 1
-        : event.key === "ArrowUp" ? index - 1
-          : event.key === "Home" ? 0
-            : event.key === "End" ? rows.length - 1
-              : -1;
+      const targetIndex =
+        event.key === "ArrowDown"
+          ? index + 1
+          : event.key === "ArrowUp"
+            ? index - 1
+            : event.key === "Home"
+              ? 0
+              : event.key === "End"
+                ? rows.length - 1
+                : -1;
 
       if (targetIndex >= 0) {
         event.preventDefault();
-        const target = rows[Math.max(0, Math.min(rows.length - 1, targetIndex))];
+        const target =
+          rows[Math.max(0, Math.min(rows.length - 1, targetIndex))];
         rows.forEach((item) => {
           item.tabIndex = item === target ? 0 : -1;
         });
@@ -123,14 +138,21 @@ export function bindEvents() {
   });
 
   dom.searchInput.addEventListener("input", filterLibrary);
-  for (const filter of [dom.artistFilter, dom.albumFilter, dom.durationFilter]) {
+  for (const filter of [
+    dom.artistFilter,
+    dom.albumFilter,
+    dom.durationFilter,
+  ]) {
     filter.addEventListener("change", sortLibrary);
   }
   dom.clearFiltersButton.addEventListener("click", clearLibraryFilters);
   dom.libraryFilterButton.addEventListener("click", () => {
     dom.libraryFilterDialog.showModal();
   });
-  for (const button of [dom.filterDialogCloseButton, dom.filterDialogDoneButton]) {
+  for (const button of [
+    dom.filterDialogCloseButton,
+    dom.filterDialogDoneButton,
+  ]) {
     button.addEventListener("click", () => dom.libraryFilterDialog.close());
   }
 
@@ -267,10 +289,14 @@ export function bindEvents() {
   });
 
   dom.newPlaylistButton.addEventListener("click", async () => {
-    const name = prompt("Playlist name");
+    const name = await askText({
+      title: "New playlist",
+      label: "Playlist name",
+      confirmText: "Create",
+    });
 
-    if (name?.trim()) {
-      await createPlaylist(name.trim());
+    if (name) {
+      await createPlaylist(name);
     }
   });
 
@@ -290,7 +316,9 @@ export function bindEvents() {
   });
 
   document.addEventListener("keydown", handleKeyboard);
-  window.addEventListener("pointermove", leaveRemoteNavigation, { passive: true });
+  window.addEventListener("pointermove", leaveRemoteNavigation, {
+    passive: true,
+  });
 
   dom.sortModeEl.addEventListener("change", (e) => {
     state.sortMode = e.target.value;
@@ -329,9 +357,10 @@ function handleKeyboard(event) {
     const items = [...dom.accountMenu.querySelectorAll('[role="menuitem"]')];
     const currentIndex = items.indexOf(document.activeElement);
     const direction = event.key === "ArrowDown" ? 1 : -1;
-    const nextIndex = currentIndex < 0
-      ? 0
-      : (currentIndex + direction + items.length) % items.length;
+    const nextIndex =
+      currentIndex < 0
+        ? 0
+        : (currentIndex + direction + items.length) % items.length;
     event.preventDefault();
     items[nextIndex]?.focus();
     return;
@@ -386,19 +415,26 @@ function handleKeyboard(event) {
 }
 
 function isRemoteInput() {
-  return window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
-    (window.innerWidth >= 1200 && window.innerHeight >= 700);
+  return (
+    window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
+    (window.innerWidth >= 1200 && window.innerHeight >= 700)
+  );
 }
 
 function shouldKeepNativeArrowBehavior(event) {
   const target = event.target;
-  if (target instanceof HTMLInputElement && target.type === "range" &&
-      ["ArrowLeft", "ArrowRight"].includes(event.key)) {
+  if (
+    target instanceof HTMLInputElement &&
+    target.type === "range" &&
+    ["ArrowLeft", "ArrowRight"].includes(event.key)
+  ) {
     return true;
   }
-  return target instanceof HTMLInputElement &&
+  return (
+    target instanceof HTMLInputElement &&
     ["text", "search", "url", "email", "password"].includes(target.type) &&
-    ["ArrowLeft", "ArrowRight"].includes(event.key);
+    ["ArrowLeft", "ArrowRight"].includes(event.key)
+  );
 }
 
 function moveFocusDirection(key) {
@@ -463,10 +499,19 @@ function getRemoteFocusCandidates() {
   ].join(",");
 
   return [...document.querySelectorAll(selector)].filter((element) => {
-    if (element.closest("[hidden], [inert], [aria-hidden='true']")) return false;
-    if (element.matches(".track-menu-btn") && element !== document.activeElement) return false;
+    if (element.closest("[hidden], [inert], [aria-hidden='true']"))
+      return false;
+    if (
+      element.matches(".track-menu-btn") &&
+      element !== document.activeElement
+    )
+      return false;
     const rect = element.getBoundingClientRect();
-    if (!rect.width || !rect.height || getComputedStyle(element).visibility !== "visible") {
+    if (
+      !rect.width ||
+      !rect.height ||
+      getComputedStyle(element).visibility !== "visible"
+    ) {
       return false;
     }
     return intersectsVisibleArea(element, rect);
@@ -479,10 +524,16 @@ function intersectsVisibleArea(element, rect) {
   let right = window.innerWidth;
   let bottom = window.innerHeight;
 
-  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+  for (
+    let parent = element.parentElement;
+    parent;
+    parent = parent.parentElement
+  ) {
     const style = getComputedStyle(parent);
-    if (["auto", "scroll", "hidden", "clip"].includes(style.overflowX) ||
-        ["auto", "scroll", "hidden", "clip"].includes(style.overflowY)) {
+    if (
+      ["auto", "scroll", "hidden", "clip"].includes(style.overflowX) ||
+      ["auto", "scroll", "hidden", "clip"].includes(style.overflowY)
+    ) {
       const parentRect = parent.getBoundingClientRect();
       left = Math.max(left, parentRect.left);
       top = Math.max(top, parentRect.top);
@@ -491,15 +542,22 @@ function intersectsVisibleArea(element, rect) {
     }
   }
 
-  return rect.right > left && rect.left < right && rect.bottom > top && rect.top < bottom;
+  return (
+    rect.right > left &&
+    rect.left < right &&
+    rect.bottom > top &&
+    rect.top < bottom
+  );
 }
 
 function getRemoteEntryPoint(candidates) {
-  if (dom.player.classList.contains("is-expanded")) return dom.playerCloseButton;
+  if (dom.player.classList.contains("is-expanded"))
+    return dom.playerCloseButton;
   if (!dom.queuePanel.hidden) return dom.queueCloseButton;
 
   const currentTrack = candidates.find(
-    (element) => element.classList.contains("track-row") &&
+    (element) =>
+      element.classList.contains("track-row") &&
       element.dataset.trackId === String(state.currentTrackId),
   );
   if (currentTrack) return currentTrack;

@@ -39,9 +39,9 @@ resonance:
   storage:
     root: ${DATA_ROOT:./data}
   jwt:
-    # Base64-encoded 256-bit secret. Override in production via env var — this default
-    # is dev-only and intentionally not secret.
-    secret: ${JWT_SECRET:ZGV2LW9ubHktc2VjcmV0LWRvLW5vdC11c2UtaW4tcHJvZC1jaGFuZ2UtbWU=}
+    # Base64-encoded 256-bit secret (`openssl rand -base64 32`). Required: no default, so the
+    # app refuses to start rather than silently signing tokens with a publicly known key.
+    secret: ${JWT_SECRET}
     access-token-ttl-minutes: 15
     refresh-token-ttl-days: 30
   seed:

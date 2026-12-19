@@ -81,3 +81,17 @@ export async function deletePlaylist(playlistId) {
 
   await fetchPlaylists();
 }
+
+export async function reorderPlaylist(playlistId, playlistTrackIds) {
+  const res = await apiFetch(`/api/v1/playlists/${playlistId}/tracks/order`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ playlistTrackIds }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Couldn't reorder playlist (${res.status}).`);
+  }
+}

@@ -552,3 +552,20 @@
 .track-menu-btn .material-symbols-outlined {
   font-size: 21px;
 }
+
+/* Playlist drag-to-reorder */
+.track-row[draggable="true"] {
+  cursor: grab;
+}
+
+.track-row.is-dragging {
+  opacity: 0.4;
+}
+
+.track-row.drag-over-before {
+  box-shadow: 0 -2px 0 0 var(--accent);
+}
+
+.track-row.drag-over-after {
+  box-shadow: 0 2px 0 0 var(--accent);
+}

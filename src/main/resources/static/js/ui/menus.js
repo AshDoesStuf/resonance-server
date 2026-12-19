@@ -8,6 +8,7 @@ import {
 import { addToQueue } from "../player/queue.js";
 import { escapeHtml } from "../utils/html.js";
 import { dom } from "../dom.js";
+import { askText } from "./textDialog.js";
 
 let openMenuEl = null;
 
@@ -95,10 +96,14 @@ export function openTrackMenu(track, anchorEl) {
     }
 
     if (action === "new-playlist") {
-      const name = prompt("Playlist name");
+      const name = await askText({
+        title: "New playlist",
+        label: "Playlist name",
+        confirmText: "Create",
+      });
 
-      if (name?.trim()) {
-        const playlist = await createPlaylist(name.trim());
+      if (name) {
+        const playlist = await createPlaylist(name);
 
         await addTrackToPlaylist(playlist.id, track.id);
       }

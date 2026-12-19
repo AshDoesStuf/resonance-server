@@ -2,6 +2,21 @@ import { state } from "../state.js";
 import { dom } from "../dom.js";
 import { apiFetch } from "../api/client.js";
 import { renderTrackList, updateLibraryView } from "./library.js";
+import { escapeHtml } from "../utils/html.js";
+
+/** The "Playlist order" sort option only makes sense inside a playlist. */
+function setPlaylistSort(inPlaylist) {
+  const manual = dom.sortModeEl.querySelector('option[value="manual"]');
+  if (manual) manual.hidden = !inPlaylist;
+
+  if (inPlaylist) {
+    if (state.sortMode !== "manual") state.librarySortMode = state.sortMode;
+    state.sortMode = "manual";
+  } else if (state.sortMode === "manual") {
+    state.sortMode = state.librarySortMode || "title";
+  }
+  dom.sortModeEl.value = state.sortMode;
+}
 
 export function renderSidebar() {
   dom.playlistNav.innerHTML = `
@@ -22,7 +37,7 @@ export function renderSidebar() {
             data-playlist-id="${playlist.id}"
           >
             <span class="nav-item-name">
-              ${playlist.name}
+              ${escapeHtml(playlist.name)}
             </span>
 
             <span class="nav-item-count">
@@ -37,6 +52,7 @@ export function renderSidebar() {
 
 export function showLibrary() {
   state.currentPlaylistId = null;
+  setPlaylistSort(false);
 
   state.viewTracks = state.allTracks;
 
@@ -69,6 +85,7 @@ export async function openPlaylist(playlistId) {
     const detail = await res.json();
 
     state.currentPlaylistId = playlistId;
+    setPlaylistSort(true);
 
     state.viewTracks = detail.tracks;
 

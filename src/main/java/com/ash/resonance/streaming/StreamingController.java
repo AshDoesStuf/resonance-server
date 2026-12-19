@@ -1,6 +1,5 @@
 package com.ash.resonance.streaming;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -20,7 +19,6 @@ import com.ash.resonance.storage.FileStorageService;
 
 import java.io.RandomAccessFile;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.UUID;
 
 import static org.springframework.http.HttpStatus.*;
@@ -79,21 +77,30 @@ public class StreamingController {
     long end = fileSize - 1;
     boolean partial = false;
 
-    if (range != null && range.startsWith("bytes=")) {
-      String spec = range.substring(6);
-      String[] parts = spec.split("-", 2);
+    if (range != null && range.startsWith("bytes=") && fileSize > 0) {
+      // Single range only (multi-range requests fall back to the full file).
+      String spec = range.substring(6).trim();
+      String[] parts = spec.split("-", -1);
       try {
-        if (parts[0].isEmpty()) {
-          // suffix range: "bytes=-500" = last 500 bytes
-          long suffixLength = Long.parseLong(parts[1]);
-          start = Math.max(0, fileSize - suffixLength);
-          end = fileSize - 1;
-        } else {
-          start = Long.parseLong(parts[0]);
-          if (parts.length > 1 && !parts[1].isEmpty())
-            end = Long.parseLong(parts[1]);
+        if (parts.length == 2 && !spec.contains(",")) {
+          if (parts[0].isEmpty()) {
+            // suffix range: "bytes=-500" = last 500 bytes
+            long suffixLength = Long.parseLong(parts[1]);
+            if (suffixLength <= 0) {
+              return rangeNotSatisfiable(fileSize);
+            }
+            start = Math.max(0, fileSize - suffixLength);
+            end = fileSize - 1;
+            partial = true;
+          } else {
+            start = Long.parseLong(parts[0]);
+            if (!parts[1].isEmpty()) {
+              // RFC 9110: an end past the last byte is clamped, not an error.
+              end = Math.min(Long.parseLong(parts[1]), fileSize - 1);
+            }
+            partial = true;
+          }
         }
-        partial = true;
       } catch (NumberFormatException ignored) {
         start = 0;
         end = fileSize - 1;
@@ -101,10 +108,8 @@ public class StreamingController {
       }
     }
 
-    if (start < 0 || end >= fileSize || start > end) {
-      return ResponseEntity.status(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
-          .header("Content-Range", "bytes */" + fileSize)
-          .build();
+    if (start < 0 || start >= fileSize || start > end) {
+      return rangeNotSatisfiable(fileSize);
     }
 
     long rangeStart = start;
@@ -148,6 +153,12 @@ public class StreamingController {
    * JwtAuthFilter never populates the SecurityContext for this permitAll route
    * unless a header was actually sent.
    */
+  private static ResponseEntity<StreamingResponseBody> rangeNotSatisfiable(long fileSize) {
+    return ResponseEntity.status(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+        .header("Content-Range", "bytes */" + fileSize)
+        .build();
+  }
+
   private UUID resolveAuthorizedUserId(UUID trackId, String token) {
     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
     if (auth != null && auth.getPrincipal() instanceof AuthenticatedPrincipal principal) {
