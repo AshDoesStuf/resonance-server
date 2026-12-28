@@ -1,5 +1,6 @@
 package com.ash.resonance.library;
 
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import com.ash.resonance.library.dto.TrackHashCheckResponse;
+import com.ash.resonance.storage.FileStorageService;
 import com.ash.resonance.library.dto.TrackHashProjection;
 import com.ash.resonance.library.dto.TrackVideoMetadataRequest;
 import com.ash.resonance.library.dto.TrackVideoMetadataResponse;
@@ -24,7 +26,13 @@ public class LibraryService {
   private final TrackRepository trackRepository;
   private final TrackArtworkService artworkService;
 
-  public LibraryService(TrackRepository trackRepository, TrackArtworkService artworkService) {
+  private final MediaFileRepository mediaFileRepository;
+  private final FileStorageService storage;
+
+  public LibraryService(TrackRepository trackRepository, TrackArtworkService artworkService,
+      MediaFileRepository mediaFileRepository, FileStorageService storage) {
+    this.mediaFileRepository = mediaFileRepository;
+    this.storage = storage;
     this.trackRepository = trackRepository;
     this.artworkService = artworkService;
   }
@@ -56,6 +64,11 @@ public class LibraryService {
     Map<String, UUID> existingByHash = new HashMap<>();
 
     for (TrackHashProjection result : existing) {
+      // A database row without its file counts as missing, so the client re-uploads it
+      boolean onDisk = mediaFileRepository.findByContentHash(result.contentHash())
+          .map(file -> Files.exists(storage.resolve(file.getStoragePath())))
+          .orElse(false);
+      if (!onDisk) continue;
       existingByHash.put(
           result.contentHash(),
           result.trackId());

@@ -58,8 +58,12 @@ public class UploadService {
 	public CreateUploadResponse create(UUID userId, UUID deviceId, CreateUploadRequest request) {
 		String hash = request.declaredHash().toLowerCase();
 
-		Optional<MediaFile> existing = mediaFileRepository.findByContentHash(hash);
-		if (existing.isPresent()) {
+		String originalHash = request.originalHash() == null ? null : request.originalHash().toLowerCase();
+		String identity = originalHash != null ? originalHash : hash;
+
+		// Only a dedup hit if the bytes are really there; otherwise accept a fresh copy
+		Optional<MediaFile> existing = mediaFileRepository.findByContentHash(identity);
+		if (existing.isPresent() && Files.exists(storage.resolve(existing.get().getStoragePath()))) {
 			Track track = createTrackForFile(existing.get(), userId, request.title(), request.artist(),
 								request.album(), request.videoId());
 
@@ -79,6 +83,7 @@ public class UploadService {
 								request.mimeType(), request.title(), request.artist(), request.album(), request.videoId(),
 								request.extension());
 		upload.setTempPath(storage.tempPathFor(upload.getId()).toString());
+		upload.setOriginalHash(originalHash);
 		uploadRepository.save(upload);
 
 		return new CreateUploadResponse(upload.getId(), CHUNK_SIZE_BYTES, false, null);
@@ -146,20 +151,33 @@ public class UploadService {
 
 		// Re-check for a concurrent dedup winner — two uploads of the same file
 		// completing at the same moment is a real race, handled below either way.
-		Optional<MediaFile> existing = mediaFileRepository.findByContentHash(actualHash);
+		// actualHash proved the transfer; identity is what the library knows the song by
+		String identity = upload.getOriginalHash() != null ? upload.getOriginalHash() : actualHash;
+		Optional<MediaFile> existing = mediaFileRepository.findByContentHash(identity);
 		MediaFile file;
 		boolean dedupHit;
 
 		if (existing.isPresent()) {
-			storage.deleteQuietly(tempFile);
 			file = existing.get();
+			if (Files.exists(storage.resolve(file.getStoragePath()))) {
+				storage.deleteQuietly(tempFile);
+			} else {
+				// The stored file was lost: restore it, keeping the same track
+				try {
+					storage.moveIntoLibrary(tempFile, file.getStoragePath());
+				} catch (IOException e) {
+					throw new ResponseStatusException(INTERNAL_SERVER_ERROR, "Failed to restore file", e);
+				}
+				file.setSizeBytes(actualSize);
+				mediaFileRepository.save(file);
+			}
 			dedupHit = true;
 		} else {
 			String extension = upload.getExtension();
 			if (extension == null || extension.isEmpty()) {
 				extension = storage.extensionFor(upload.getMimeType());
 			}
-			String relativePath = storage.relativeMusicPath(actualHash, extension);
+			String relativePath = storage.relativeMusicPath(identity, extension);
 			try {
 				storage.moveIntoLibrary(tempFile, relativePath);
 			} catch (IOException e) {
@@ -167,13 +185,13 @@ public class UploadService {
 			}
 			try {
 				file = mediaFileRepository
-						.saveAndFlush(new MediaFile(actualHash, actualSize, upload.getMimeType(), relativePath));
+						.saveAndFlush(new MediaFile(identity, actualSize, upload.getMimeType(), relativePath));
 				dedupHit = false;
 			} catch (DataIntegrityViolationException raceLost) {
 				// Another request won the unique-content_hash race between our
 				// check and our insert — fall back to its row; our own moved
 				// file was already discarded as a no-op duplicate destination.
-				file = mediaFileRepository.findByContentHash(actualHash)
+				file = mediaFileRepository.findByContentHash(identity)
 						.orElseThrow(() -> raceLost);
 				dedupHit = true;
 			}

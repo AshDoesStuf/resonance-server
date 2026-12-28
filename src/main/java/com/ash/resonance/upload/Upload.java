@@ -62,6 +62,17 @@ public class Upload {
     @Column(name = "extension")
     private String extension;
 
+    @Column(name = "original_hash")
+    private String originalHash;
+
+    public String getOriginalHash() {
+        return originalHash;
+    }
+
+    public void setOriginalHash(String originalHash) {
+        this.originalHash = originalHash;
+    }
+
     protected Upload() {
         // JPA
     }

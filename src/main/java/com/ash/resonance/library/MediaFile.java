@@ -68,6 +68,10 @@ public class MediaFile {
 		return sizeBytes;
 	}
 
+	public void setSizeBytes(long sizeBytes) {
+		this.sizeBytes = sizeBytes;
+	}
+
 	public String getMimeType() {
 		return mimeType;
 	}

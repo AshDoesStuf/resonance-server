@@ -12,5 +12,7 @@ public record CreateUploadRequest(
 		@NotBlank String title,
 		String artist,
 		String album, String videoId,
-		@Pattern(regexp = "^[a-zA-Z0-9]{1,10}$") String extension) {
+		@Pattern(regexp = "^[a-zA-Z0-9]{1,10}$") String extension,
+		// Set when the file was retagged: the hash the library identifies it by
+		@Pattern(regexp = "^[a-fA-F0-9]{64}$") String originalHash) {
 }
